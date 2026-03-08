@@ -1,0 +1,1 @@
+lines.forEach(function(l,i){if(l.indexOf('invitation_sent')

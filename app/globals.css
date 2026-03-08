@@ -500,6 +500,7 @@
 
   html {
     view-transition-name: root;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -603,6 +604,14 @@
     overflow-wrap: anywhere;
     word-break: break-word;
     hyphens: auto;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   [class*="overflow-y-auto"],
@@ -1036,6 +1045,13 @@ html {
 
 body {
   scrollbar-gutter: stable;
+}
+
+/* Dashboard: full-screen, no scrollbar gutter */
+html:has(.dashboard-root),
+body:has(.dashboard-root) {
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
 }
 
 body[data-scroll-locked] {

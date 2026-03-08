@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
 
@@ -31,17 +31,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Create Supabase admin client for storage upload
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }
-    )
+    // Use shared admin client — credentials validated centrally in createAdminClient()
+    const supabase = createAdminClient()
 
     // Generate unique filename
     const ext = file.name.split(".").pop() || "bin"

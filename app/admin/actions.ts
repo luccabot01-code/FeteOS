@@ -1,111 +1,78 @@
 "use server"
 
-import { createClient } from "@/lib/supabase/server"
-import { checkAdminAuth } from "./login/actions"
-import { redirect } from "next/navigation"
-import crypto from "crypto"
+import { createClient } from "@supabase/supabase-js"
+import { randomBytes } from "crypto"
 
-export async function createHostToken(email: string): Promise<{ success: boolean; token?: string; error?: string }> {
-  const isAdmin = await checkAdminAuth()
-  if (!isAdmin) {
-    redirect("/admin/login")
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+)
+
+export async function createHostToken(
+  email: string
+): Promise<{ success: boolean; token?: string; error?: string }> {
+  const token = randomBytes(24).toString("hex")
+
+  const { error } = await supabase
+    .from("host_tokens")
+    .insert({ email, token })
+
+  if (error) {
+    return { success: false, error: error.message }
   }
 
-  try {
-    const supabase = await createClient()
-
-    // Generate secure random token
-    const token = crypto.randomBytes(32).toString("hex")
-
-    const { data, error } = await supabase
-      .from("hosts")
-      .insert({
-        email,
-        token,
-        token_used: false,
-        sent_via_etsy: false,
-      })
-      .select()
-      .single()
-
-    if (error) {
-      if (error.code === "23505") {
-        return { success: false, error: "Email already has a token" }
-      }
-      throw error
-    }
-
-    return { success: true, token }
-  } catch (error) {
-    console.error("[v0] Create host token error:", error)
-    return { success: false, error: "Failed to create token" }
-  }
+  return { success: true, token }
 }
 
-export async function markTokenAsSent(hostId: string): Promise<{ success: boolean; error?: string }> {
-  const isAdmin = await checkAdminAuth()
-  if (!isAdmin) {
-    redirect("/admin/login")
+export async function markTokenAsSent(
+  hostId: string
+): Promise<{ success: boolean; error?: string }> {
+  const { error } = await supabase
+    .from("host_tokens")
+    .update({ sent_via_etsy: true })
+    .eq("id", hostId)
+
+  if (error) {
+    return { success: false, error: error.message }
   }
 
-  try {
-    const supabase = await createClient()
-
-    const { error } = await supabase
-      .from("hosts")
-      .update({
-        sent_via_etsy: true,
-        sent_at: new Date().toISOString(),
-      })
-      .eq("id", hostId)
-
-    if (error) throw error
-
-    return { success: true }
-  } catch (error) {
-    console.error("[v0] Mark token as sent error:", error)
-    return { success: false, error: "Failed to update token" }
-  }
+  return { success: true }
 }
 
 export async function getHostTokens(): Promise<
-  { id: string; email: string; token: string; token_used: boolean; sent_via_etsy: boolean; created_at: string }[]
+  {
+    id: string
+    email: string
+    token: string
+    token_used: boolean
+    sent_via_etsy: boolean
+    created_at: string
+  }[]
 > {
-  const isAdmin = await checkAdminAuth()
-  if (!isAdmin) {
-    redirect("/admin/login")
-  }
+  const { data, error } = await supabase
+    .from("host_tokens")
+    .select("*")
+    .order("created_at", { ascending: false })
 
-  try {
-    const supabase = await createClient()
-
-    const { data, error } = await supabase.from("hosts").select("*").order("created_at", { ascending: false })
-
-    if (error) throw error
-
-    return data || []
-  } catch (error) {
-    console.error("[v0] Get host tokens error:", error)
+  if (error) {
+    console.error("Failed to fetch host tokens:", error.message)
     return []
   }
+
+  return data ?? []
 }
 
-export async function deleteHostToken(hostId: string): Promise<{ success: boolean; error?: string }> {
-  const isAdmin = await checkAdminAuth()
-  if (!isAdmin) {
-    redirect("/admin/login")
+export async function deleteHostToken(
+  hostId: string
+): Promise<{ success: boolean; error?: string }> {
+  const { error } = await supabase
+    .from("host_tokens")
+    .delete()
+    .eq("id", hostId)
+
+  if (error) {
+    return { success: false, error: error.message }
   }
 
-  try {
-    const supabase = await createClient()
-
-    const { error } = await supabase.from("hosts").delete().eq("id", hostId)
-
-    if (error) throw error
-
-    return { success: true }
-  } catch (error) {
-    console.error("[v0] Delete host token error:", error)
-    return { success: false, error: "Failed to delete token" }
-  }
+  return { success: true }
 }

@@ -1,24 +1,24 @@
 "use client"
 
 import { useDraggable } from "@dnd-kit/core"
-import { CSS } from "@dnd-kit/utilities"
 import { RSVP } from "@/lib/types"
 import { GripVertical } from "lucide-react"
 
 interface DraggableGuestProps {
   guest: RSVP
+  isOverlay?: boolean
 }
 
-export function DraggableGuest({ guest }: DraggableGuestProps) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+export function DraggableGuest({ guest, isOverlay }: DraggableGuestProps) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: guest.id,
     data: { type: "Guest", guest },
+    disabled: isOverlay,
   })
 
   const style = {
-    transform: CSS.Translate.toString(transform),
-    opacity: isDragging ? 0.4 : 1,
-    cursor: "grab",
+    opacity: isDragging && !isOverlay ? 0 : 1,
+    cursor: isOverlay ? "grabbing" : "grab",
   }
 
   const accGuests = guest.accompanying_guests ?? []

@@ -8,12 +8,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   try {
     const { id } = await params
     const body = await request.json()
+
+    // Auth check FIRST — never parse request body into DB operations without verifying identity
+    const hostEmail = await getHostSession()
+    if (!hostEmail) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
     const supabase = await createClient()
 
-    const hostEmail = await getHostSession()
-
     // Build update object only with provided fields
-    const updateData: any = { updated_at: new Date().toISOString() }
+    const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() }
 
     if (body.event_type !== undefined) updateData.event_type = body.event_type
     if (body.title !== undefined) updateData.title = body.title
@@ -40,10 +45,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (body.show_wedding_details !== undefined) updateData.show_wedding_details = body.show_wedding_details
       if (body.our_story !== undefined) updateData.our_story = body.our_story
       if (body.menu_options_jsonb !== undefined) updateData.menu_options_jsonb = body.menu_options_jsonb
-
-    if (!hostEmail) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
 
     // Update the event
     const { data, error } = await supabase

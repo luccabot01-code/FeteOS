@@ -134,6 +134,8 @@ export interface CreateRSVPInput {
   booked_hotel?: string
 }
 
+export type AttendanceStatus = "attending" | "not_attending"
+
 export interface RSVP {
   id: string
   created_at: string
@@ -142,7 +144,7 @@ export interface RSVP {
   guest_name: string
   guest_email?: string
   guest_phone?: string
-  attendance_status: string
+  attendance_status: AttendanceStatus
   number_of_guests: number
   has_plusone: boolean
   plusone_name?: string

@@ -91,12 +91,12 @@ function DialogContent({
               {children}
             {showCloseButton && (
               <DialogPrimitive.Close
-                data-slot="dialog-close"
-                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2.5 rounded-full bg-white/20 hover:bg-white/30 dark:bg-white/20 dark:hover:bg-white/30 border border-white/40 transition-all duration-200 hover:scale-110 hover:rotate-90 shadow-lg focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 disabled:pointer-events-none"
-              >
-                <XIcon className="w-4 h-4 text-foreground" />
-                <span className="sr-only">Close</span>
-              </DialogPrimitive.Close>
+                  data-slot="dialog-close"
+                  className="absolute top-3 right-3 sm:top-4 sm:right-4 h-7 w-7 rounded-full border border-border/50 bg-background flex items-center justify-center hover:bg-muted transition-colors shrink-0 disabled:pointer-events-none"
+                >
+                  <XIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="sr-only">Close</span>
+                </DialogPrimitive.Close>
             )}
           </motion.div>
         </DialogPrimitive.Content>

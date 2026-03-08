@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Viewport } from "next"
 import Script from "next/script"
+import { FeteQueryProvider } from "@/components/fete-query-provider"
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -50,8 +51,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             })();
           `,
         }}
-      />
-      {children}
-    </>
-  )
-}
+        />
+        <FeteQueryProvider>
+          {children}
+        </FeteQueryProvider>
+      </>
+    )
+  }

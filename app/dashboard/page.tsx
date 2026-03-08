@@ -1,13 +1,24 @@
 import { redirect } from "next/navigation"
-import { getHostSession } from "@/lib/auth/host-session"
-import { HostDashboardClient } from "@/components/host-dashboard-client"
+import { createClient } from "@/lib/supabase/server"
 
 export default async function HostDashboardPage() {
-  const hostEmail = await getHostSession()
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  if (!hostEmail) {
-    redirect("/")
+  if (!user?.email) {
+    redirect("/login")
   }
 
-  return <HostDashboardClient hostEmail={hostEmail} />
+  const { data: organizer } = await supabase
+    .from("organizers")
+    .select("company_name")
+    .eq("email", user.email)
+    .single()
+
+  if (organizer?.company_name) {
+    const slug = organizer.company_name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+    redirect(`/dashboard/${slug}`)
+  }
+
+  redirect("/login")
 }

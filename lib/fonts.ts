@@ -1,6 +1,13 @@
-import { Inter } from 'next/font/google'
+import { Inter, Playfair_Display } from 'next/font/google'
 
 export const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+
+export const playfair = Playfair_Display({
+  subsets: ['latin'],
+  style: ['italic'],
+  display: 'swap',
+  variable: '--font-playfair',
+})
 
 export const themeFonts: Record<string, { variable: string; family: string }> = {
     default: { variable: inter.variable, family: 'var(--font-geist-sans), sans-serif' },

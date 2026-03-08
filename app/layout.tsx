@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { ScrollLockFix } from "@/components/scroll-lock-fix"
-import { inter } from "@/lib/fonts"
+import { inter, playfair } from "@/lib/fonts"
 import "./globals.css"
 
 const geistSans = Geist({
@@ -135,9 +135,8 @@ export default function RootLayout({
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} font-sans antialiased`} suppressHydrationWarning>
-          <ThemeProvider attribute="class" defaultTheme="modern" storageKey="rsvp-theme-preference" enableSystem={false}>
-            <ScrollLockFix />
+      <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${playfair.variable} font-sans antialiased`} suppressHydrationWarning>
+          <ThemeProvider attribute="class" defaultTheme="light" storageKey="rsvp-theme-preference" enableSystem={false}>
             {children}
           </ThemeProvider>
         <Analytics />

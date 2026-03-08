@@ -9,7 +9,7 @@ export function RSVPHeader() {
   const isDark = theme === "dark"
 
   const handleThemeToggle = () => {
-    const newTheme = isDark ? "modern" : "dark"
+    const newTheme = isDark ? "light" : "dark"
 
     // View Transition API support check
     if (typeof document !== "undefined" && "startViewTransition" in document) {
